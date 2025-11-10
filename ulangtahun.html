@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>HBD endhis</title>
+<style>
+  body {
+    background-color: #ffd6e8;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    height: 100vh;
+    overflow: hidden;
+    font-family: 'Comic Sans MS', cursive;
+  }
+
+  h1 {
+    color: #ff6fa3;
+    font-size: 3em;
+    text-shadow: 3px 3px 5px rgba(255, 105, 180, 0.4);
+    margin-top: 20px;
+  }
+
+  .cake {
+    position: relative;
+    width: 260px;
+    height: 150px;
+    background-color: #f9caa7;
+    border-radius: 25px;
+    box-shadow: 0 8px #e5a66c;
+    margin-top: 20px;
+  }
+
+  .icing {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 70px;
+    background-color: #fff0f5;
+    border-radius: 25px 25px 0 0;
+    clip-path: polygon(0% 50%, 15% 60%, 35% 50%, 55% 60%, 75% 50%, 90% 60%, 100% 45%, 100% 0%, 0% 0%);
+  }
+
+  .candle {
+    position: absolute;
+    width: 14px;
+    height: 50px;
+    background-color: #ff9eb5;
+    border-radius: 4px;
+    bottom: 120px;
+  }
+
+  /* Dua lilin di tengah */
+  .candle.left {
+    left: 50%;
+    transform: translateX(-25px);
+  }
+
+  .candle.right {
+    left: 50%;
+    transform: translateX(10px);
+  }
+
+  .flame {
+    position: absolute;
+    top: -18px;
+    left: 3px;
+    width: 8px;
+    height: 15px;
+    background: radial-gradient(ellipse at center, #ffcd3c 40%, #ff7b00 80%);
+    border-radius: 50%;
+    animation: flicker 0.15s infinite;
+  }
+
+  @keyframes flicker {
+    0%, 100% { transform: scale(1); opacity: 1; }
+    50% { transform: scale(0.9); opacity: 0.8; }
+  }
+
+  .photo {
+    width: 140px;
+    height: 140px;
+    border-radius: 50%;
+    border: 5px solid #fff;
+    box-shadow: 0 4px 10px rgba(255, 182, 193, 0.6);
+    background-color: #ffe4ec;
+    background-size: cover;
+    background-position: center;
+    margin-bottom: 10px;
+  }
+
+  #playMusic {
+    margin-top: 20px;
+    background-color: #ff6fa3;
+    color: white;
+    border: none;
+    border-radius: 25px;
+    padding: 10px 25px;
+    font-size: 1em;
+    cursor: pointer;
+    transition: 0.3s;
+  }
+
+  #playMusic:hover {
+    background-color: #ff85b0;
+  }
+
+  /* confetti */
+  .confetti {
+    position: fixed;
+    width: 10px;
+    height: 10px;
+    background-color: red;
+    animation: fall 3s linear forwards;
+    opacity: 0.8;
+  }
+
+  @keyframes fall {
+    0% { transform: translateY(0) rotate(0deg); opacity: 1; }
+    100% { transform: translateY(100vh) rotate(360deg); opacity: 0; }
+  }
+</style>
+</head>
+<body>
+  <div class="photo" style="background-image: url('https://placekitten.com/200/200');"></div>
+  <h1>HAPPY BIRTHDAY ENDHISS :3!</h1>
+
+  <div class="cake">
+    <div class="icing"></div>
+    <div class="candle left"><div class="flame"></div></div>
+    <div class="candle right"><div class="flame"></div></div>
+  </div>
+
+ <button id="playMusic">...</button>
+
+  <audio id="song" src="https://cdn.pixabay.com/download/audio/2023/03/17/audio_2f2c7b09ee.mp3?filename=happy-birthday-to-you-15375.mp3"></audio>
+
+<script>
+const flames = document.querySelectorAll('.flame');
+const song = document.getElementById('song');
+const playBtn = document.getElementById('playMusic');
+
+playBtn.addEventListener('click', () => {
+  song.play();
+  playBtn.textContent = '...';
+});
+
+// efek confetti saat lilin padam
+function createConfetti() {
+  for (let i = 0; i < 60; i++) {
+    const conf = document.createElement('div');
+    conf.classList.add('confetti');
+    conf.style.left = Math.random() * window.innerWidth + 'px';
+    conf.style.backgroundColor = `hsl(${Math.random() * 360}, 100%, 70%)`;
+    conf.style.width = conf.style.height = Math.random() * 8 + 4 + 'px';
+    conf.style.animationDuration = Math.random() * 2 + 2 + 's';
+    document.body.appendChild(conf);
+    setTimeout(() => conf.remove(), 3000);
+  }
+}
+
+// mikrofon untuk tiup lilin
+navigator.mediaDevices.getUserMedia({ audio: true })
+  .then(stream => {
+    const audioCtx = new AudioContext();
+    const mic = audioCtx.createMediaStreamSource(stream);
+    const analyser = audioCtx.createAnalyser();
+    mic.connect(analyser);
+    const data = new Uint8Array(analyser.frequencyBinCount);
+
+    function detectBlow() {
+      analyser.getByteFrequencyData(data);
+      const volume = data.reduce((a, b) => a + b) / data.length;
+
+      if (volume > 120) {
+        flames.forEach(f => f.style.display = 'none');
+        createConfetti();
+      }
+      requestAnimationFrame(detectBlow);
+    }
+    detectBlow();
+  })
+  .catch(err => console.log('Mic tidak aktif:', err));
+</script>
+</body>
+</html>
